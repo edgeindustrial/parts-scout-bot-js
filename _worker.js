@@ -242,10 +242,8 @@ function formatResultCard(stats) {
   }
 
   return (
-    ` ━━━━━━━━━━━━━━━━━━━━ \n` +
-    `     🎯 *MAX BUY TARGET*\n` +
-    `     *($${stats.targetBuyUsd.toFixed(1)} USD)*\n` +
-    `     _AED ${Math.round(stats.targetBuyAed)}_\n` +
+    `    *━━━━ 🎯 MAX BUY TARGET 🎯 ━━━━*\n` +
+    `     ───$${stats.targetBuyUsd.toFixed(1)} *|* AED ${Math.round(stats.targetBuyAed)}───\n` +
     ` ━━━━━━━━━━━━━━━━━━━━ \n\n` +
     `🟢 *MARKET DATA FOUND*\n` +
     ` • *Manufacturer:* ${stats.brand || "N/A"}\n` +
