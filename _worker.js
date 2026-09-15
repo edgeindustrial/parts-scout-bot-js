@@ -243,8 +243,9 @@ function formatResultCard(stats) {
 
   return (
     ` ━━━━━━━━━━━━━━━━━━━━ \n` +
-    `   *MAX BUY TARGET*\n` +
-    `   🎯 *AED ${Math.round(stats.targetBuyAed)}*  _($${stats.targetBuyUsd.toFixed(1)} USD)_\n` +
+    ` 🎯 *MAX BUY TARGET*\n` +
+    ` *($${stats.targetBuyUsd.toFixed(1)} USD)*\n` +
+    ` _AED ${Math.round(stats.targetBuyAed)}_\n` +
     ` ━━━━━━━━━━━━━━━━━━━━ \n\n` +
     `🟢 *MARKET DATA FOUND*\n` +
     `*Manufacturer:* ${stats.brand || "N/A"}\n` +
@@ -252,9 +253,9 @@ function formatResultCard(stats) {
     `*Exact Query:* \`${stats.searchQuery}\`\n` +
     `📊 *Active Competition:* \`${stats.activeCount} seller(s)\`\n\n` +
     `💰 *Current Listed Prices:*\n` +
-    `  • *Lowest:* $${stats.minUsd.toFixed(0)} (AED ${Math.round(stats.minAed)})\n` +
-    `  • *Average:* $${stats.avgUsd.toFixed(0)} (AED ${Math.round(stats.avgAed)})\n` +
-    `  • *Highest:* $${stats.maxUsd.toFixed(0)} (AED ${Math.round(stats.maxAed)})\n\n` +
+    `  • *Lowest:* $${stats.minUsd.toFixed(0)} _(AED ${Math.round(stats.minAed)})_\n` +
+    `  • *Average:* $${stats.avgUsd.toFixed(0)} _(AED ${Math.round(stats.avgAed)})_\n` +
+    `  • *Highest:* $${stats.maxUsd.toFixed(0)} _(AED ${Math.round(stats.maxAed)})_\n\n` +
     `🔗 [View Live eBay Comps](${ebaySearchLink})`
   );
 }
