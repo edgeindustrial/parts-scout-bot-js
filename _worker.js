@@ -243,8 +243,8 @@ function formatResultCard(stats) {
 
   return (
     `━━━━ 🎯 *MAX BUY TARGET* 🎯 ━━━━ \n` +
-    `$${stats.targetBuyUsd.toFixed(1)} | AED ${Math.round(stats.targetBuyAed)}\n` +
-    `──────────────────────────── \n\n` +
+    `$${stats.targetBuyUsd.toFixed(1)} *|* AED ${Math.round(stats.targetBuyAed)}\n` +
+    `─────────────────────────── \n\n` +
     `🟢 *MARKET DATA FOUND*\n` +
     ` • *Manufacturer:* ${stats.brand || "N/A"}\n` +
     ` • *P/N:* \`${stats.partNumber}\`\n` +
