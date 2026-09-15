@@ -5,7 +5,7 @@
  */
 const USD_TO_AED_RATE = 3.6725;
 
-const TARGET_BUY_PERCENTAGE = 0.35; // Buy target is 35% of the lowest active comp
+const TARGET_BUY_PERCENTAGE = 0.10; // Buy target is 35% of the lowest active comp
 // 10% Rule (For High-Value/Verified Part Numbers): 5% - 10% | 2% - 5% for sold comps
 // Scrap/Weight Baseline (For Unknown/Untested Bulk): 1.50 USD - 3.00 USD per kilogram
 // Estimated True Sold Price = Lowest Active Price x 0.40 (60% Illusion Discount)
@@ -243,19 +243,19 @@ function formatResultCard(stats) {
 
   return (
     ` ━━━━━━━━━━━━━━━━━━━━ \n` +
-    ` 🎯 *MAX BUY TARGET*\n` +
-    ` *($${stats.targetBuyUsd.toFixed(1)} USD)*\n` +
-    ` _AED ${Math.round(stats.targetBuyAed)}_\n` +
+    `     🎯 *MAX BUY TARGET*\n` +
+    `     *($${stats.targetBuyUsd.toFixed(1)} USD)*\n` +
+    `     _AED ${Math.round(stats.targetBuyAed)}_\n` +
     ` ━━━━━━━━━━━━━━━━━━━━ \n\n` +
     `🟢 *MARKET DATA FOUND*\n` +
-    `*Manufacturer:* ${stats.brand || "N/A"}\n` +
-    `*P/N:* \`${stats.partNumber}\`\n` +
-    `*Exact Query:* \`${stats.searchQuery}\`\n` +
-    `📊 *Active Competition:* \`${stats.activeCount} seller(s)\`\n\n` +
-    `💰 *Current Listed Prices:*\n` +
-    `  • *Lowest:* $${stats.minUsd.toFixed(0)} _(AED ${Math.round(stats.minAed)})_\n` +
-    `  • *Average:* $${stats.avgUsd.toFixed(0)} _(AED ${Math.round(stats.avgAed)})_\n` +
-    `  • *Highest:* $${stats.maxUsd.toFixed(0)} _(AED ${Math.round(stats.maxAed)})_\n\n` +
+    ` • *Manufacturer:* ${stats.brand || "N/A"}\n` +
+    ` • *P/N:* \`${stats.partNumber}\`\n` +
+    ` • *Exact Query:* \`${stats.searchQuery}\`\n` +
+    ` • *Active Competition:* \`${stats.activeCount} seller(s)\`\n\n` +
+    `📊 *Current Listed Prices:*\n` +
+    `  • *Lowest:* $${stats.minUsd.toFixed(0)} | _AED ${Math.round(stats.minAed)}_\n` +
+    `  • *Average:* $${stats.avgUsd.toFixed(0)} | _AED ${Math.round(stats.avgAed)}_\n` +
+    `  • *Highest:* $${stats.maxUsd.toFixed(0)} | _AED ${Math.round(stats.maxAed)}_\n\n` +
     `🔗 [View Live eBay Comps](${ebaySearchLink})`
   );
 }
