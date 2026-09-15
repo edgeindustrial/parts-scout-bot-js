@@ -242,7 +242,7 @@ function formatResultCard(stats) {
   }
 
   return (
-    `━━━━ 🎯  *MAX BUY TARGET*  🎯 ━━━━ \n` +
+    `   ━━━━ 🎯  *MAX BUY TARGET*  🎯 ━━━━ \n` +
     `$${stats.targetBuyUsd.toFixed(1)} *|* AED ${Math.round(stats.targetBuyAed)}\n` +
     `─────────────────────────── \n\n` +
     `🟢 *MARKET DATA FOUND*\n` +
