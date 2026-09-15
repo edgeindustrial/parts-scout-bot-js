@@ -4,7 +4,13 @@
  * ==========================================
  */
 const USD_TO_AED_RATE = 3.6725;
+
 const TARGET_BUY_PERCENTAGE = 0.35; // Buy target is 35% of the lowest active comp
+// 10% Rule (For High-Value/Verified Part Numbers): 5% - 10% | 2% - 5% for sold comps
+// Scrap/Weight Baseline (For Unknown/Untested Bulk): 1.50 USD - 3.00 USD per kilogram
+// Estimated True Sold Price = Lowest Active Price x 0.40 (60% Illusion Discount)
+// Maximum Sourcing Target = (Estimated True Sold Price - (Estimated Shipping + eBay Fees)) / Risk Multiplier Buffer (3.0)
+
 const EBAY_GLOBAL_ID = "EBAY_US";
 
 export default {
@@ -39,7 +45,7 @@ async function handleTelegramUpdate(update, env) {
       `🏭 *eBay Scout Bot Online*\n\n` +
       `• *Snap a photo* of any industrial nameplate / label\n` +
       `• Or *type the part number* directly.\n\n` +
-      `⚡ *Powered by Cloudflare Serverless Edge*`;
+      `_Powered by Cloudflare Serverless Edge_`;
     await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, welcome);
     return;
   }
@@ -61,7 +67,7 @@ async function handleTelegramUpdate(update, env) {
 
     // 3. Build exact search query: Brand "[Part Number]"
     const searchQuery = formatEbayQuery(ocr.brand, ocr.partNumber);
-    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, `🎯 Found: \`${ocr.brand ? ocr.brand + ' ' : ''}${ocr.partNumber}\`\n🔍 Searching eBay for: \`${searchQuery}\`...`);
+    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, `_🎯 Found: \`${ocr.brand ? ocr.brand + ' ' : ''}${ocr.partNumber}\`\n🔍 Searching eBay for: \`${searchQuery}\`..._`);
 
     // 4. Query eBay API
     const stats = await queryEbayBrowse(env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET, searchQuery, ocr.partNumber, ocr.brand);
@@ -73,7 +79,7 @@ async function handleTelegramUpdate(update, env) {
   if (message.text) {
     const partNumber = message.text.trim();
     const searchQuery = `"${partNumber}"`;
-    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, `🔍 Searching eBay for: \`${searchQuery}\`...`);
+    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, `_🔍 Searching eBay for: \`${searchQuery}\`..._`);
 
     const stats = await queryEbayBrowse(env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET, searchQuery, partNumber, "");
     await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, formatResultCard(stats));
@@ -228,23 +234,23 @@ function formatResultCard(stats) {
   if (stats.activeCount === 0) {
     return (
       `❌ *NO ACTIVE MARKET COMPS*\n\n` +
-      `📦 *Part:* \`${stats.partNumber}\`\n` +
-      `🔍 *Search:* \`${stats.searchQuery}\`\n` +
+      `*P/N:* \`${stats.partNumber}\`\n` +
+      `*Search:* \`${stats.searchQuery}\`\n` +
       `⚠️ Zero current sellers on eBay for this exact query.\n\n` +
       `🔗 [Search eBay Manually](${ebaySearchLink})`
     );
   }
 
   return (
-    `🎯 ━━━━━━━━━━━━━━━━━━━━ 🎯\n` +
-    `   *MAX BUY TARGET (SHARJAH)*\n` +
-    `   👉 *AED ${Math.round(stats.targetBuyAed)}*  _($${stats.targetBuyUsd.toFixed(1)} USD)_\n` +
-    `🎯 ━━━━━━━━━━━━━━━━━━━━ 🎯\n\n` +
+    ` ━━━━━━━━━━━━━━━━━━━━ \n` +
+    `   *MAX BUY TARGET*\n` +
+    `   🎯 *AED ${Math.round(stats.targetBuyAed)}*  _($${stats.targetBuyUsd.toFixed(1)} USD)_\n` +
+    ` ━━━━━━━━━━━━━━━━━━━━ \n\n` +
     `🟢 *MARKET DATA FOUND*\n` +
-    `🏷️ *Brand:* ${stats.brand || "N/A"}\n` +
-    `📦 *Part:* \`${stats.partNumber}\`\n` +
-    `🔍 *Exact Query:* \`${stats.searchQuery}\`\n` +
-    `📊 *Active Competition:* \`${stats.activeCount} sellers\`\n\n` +
+    `*Manufacturer:* ${stats.brand || "N/A"}\n` +
+    `*P/N:* \`${stats.partNumber}\`\n` +
+    `*Exact Query:* \`${stats.searchQuery}\`\n` +
+    `📊 *Active Competition:* \`${stats.activeCount} seller(s)\`\n\n` +
     `💰 *Current Listed Prices:*\n` +
     `  • *Lowest:* $${stats.minUsd.toFixed(0)} (AED ${Math.round(stats.minAed)})\n` +
     `  • *Average:* $${stats.avgUsd.toFixed(0)} (AED ${Math.round(stats.avgAed)})\n` +
