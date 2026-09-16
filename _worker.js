@@ -252,11 +252,10 @@ function formatResultCard(stats) {
     `  • *Lowest:* $${stats.minUsd.toFixed(0)} | _AED ${Math.round(stats.minAed)}_\n` +
     `  • *Average:* $${stats.avgUsd.toFixed(0)} | _AED ${Math.round(stats.avgAed)}_\n` +
     `  • *Highest:* $${stats.maxUsd.toFixed(0)} | _AED ${Math.round(stats.maxAed)}_\n\n` +
-    `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
-    `<<<<<<<<<<<<<>>>>>>>>>>>>>>\n` +
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
     `🎯 *MAX BUY TARGET* \n` +
     `>>>> $${stats.targetBuyUsd.toFixed(0)} *|* AED ${Math.round(stats.targetBuyAed)} <<<<\n` +
-    `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
     `🔗 [View Live eBay Comps](${ebaySearchLink})`
   );
 }
