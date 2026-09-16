@@ -4,6 +4,7 @@
  * ==========================================
  */
 const USD_TO_AED_RATE = 3.6725;
+const AED_SYMBOL = "\u20C3150.00";
 
 const TARGET_BUY_PERCENTAGE = 0.10; // Buy target is 35% of the lowest active comp
 // 10% Rule (For High-Value/Verified Part Numbers): 5% - 10% | 2% - 5% for sold comps
@@ -249,12 +250,12 @@ function formatResultCard(stats) {
     `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
     `📈 *Active Competition:* \`${stats.activeCount} seller(s)\`\n\n` +
     `💰 *Current Listed Prices:*\n` +
-    `  • *Min:* $${stats.minUsd.toFixed(0)} | _AED ${Math.round(stats.minAed)}_\n` +
-    `  • *Avg:* $${stats.avgUsd.toFixed(0)} | _AED ${Math.round(stats.avgAed)}_\n` +
-    `  • *Max:* $${stats.maxUsd.toFixed(0)} | _AED ${Math.round(stats.maxAed)}_\n\n` +
+    `  • *Min:* $${stats.minUsd.toFixed(0)} | _${AED_SYMBOL} ${Math.round(stats.minAed)}_\n` +
+    `  • *Avg:* $${stats.avgUsd.toFixed(0)} | _${AED_SYMBOL} ${Math.round(stats.avgAed)}_\n` +
+    `  • *Max:* $${stats.maxUsd.toFixed(0)} | _${AED_SYMBOL} ${Math.round(stats.maxAed)}_\n\n` +
     `🎯 *RECOMMENDED MAX BUY TARGET* 🎯\n` +
-    `>>>> USD${stats.targetBuyUsd.toFixed(0)} *|* AED ${Math.round(stats.targetBuyAed)} <<<<\n` +
-    `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+    `>>>> $${stats.targetBuyUsd.toFixed(0)} *|* ${AED_SYMBOL} ${Math.round(stats.targetBuyAed)} <<<<\n` +
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━ \n` +
     `🔗 [View Live eBay Comps](${ebaySearchLink})`
   );
 }
