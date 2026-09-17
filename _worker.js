@@ -164,7 +164,7 @@ async function handleTelegramUpdate(update, env) {
     // C. Default: Single Item Scan
     const singlePart = detectedParts[0];
     const searchQuery = formatEbayQuery(singlePart.brand, singlePart.partNumber);
-    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, `🎯 Found: \`${singlePart.brand ? singlePart.brand + ' ' : ''}${singlePart.partNumber}\`\n🔍 Searching eBay for: \`${searchQuery}\`...`);
+    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, `Found: \`${singlePart.brand ? singlePart.brand + ' ' : ''}${singlePart.partNumber}\`\nSearching eBay for: \`${searchQuery}\`...`);
 
     const stats = await queryEbayBrowse(env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET, searchQuery, singlePart);
     
