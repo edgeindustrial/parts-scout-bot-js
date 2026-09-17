@@ -68,7 +68,8 @@ async function handleTelegramUpdate(update, env) {
       `*Mode 1: Single Item (10% Used Rule)*\n` +
       `• Snap a part photo or type a part number.\n\n` +
       `*Mode 2: Lot / Pallet Mode (5% Rule)*\n` +
-      `• Send /lot to start sequential scanning $\rightarrow$ snap parts $\rightarrow$ send /done.\n` +
+      `• Send an *Album* (select 2–10 photos at once).\n` +
+      `• Or send /lot $\rightarrow$ snap parts $\rightarrow$ send /done.\n` +
       `• Or snap *one wide-angle photo* of multiple boxes.\n\n` +
       `_Connected to Google Sheets Sourcing Catalog_`;
     await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, welcome);
@@ -112,6 +113,56 @@ async function handleTelegramUpdate(update, env) {
 
   // 6. Handle Photo Uploads
   if (message.photo && message.photo.length > 0) {
+    const mediaGroupId = message.media_group_id;
+
+    // ========================================================
+    // 📸 ALBUM / MEDIA GROUP AUTO-DETECTION (SEND ALL AT ONCE)
+    // ========================================================
+    if (mediaGroupId) {
+      const photo = message.photo[message.photo.length - 1];
+      const imageBase64 = await downloadTelegramPhotoAsBase64(env.TELEGRAM_BOT_TOKEN, photo.file_id);
+
+      const ocrResult = await extractPartsWithVision(env.OPENAI_API_KEY, imageBase64);
+      if (ocrResult.success && ocrResult.parts.length > 0) {
+        const statsList = [];
+        for (const part of ocrResult.parts) {
+          const searchQuery = formatEbayQuery(part.brand, part.partNumber);
+          const stats = await queryEbayBrowse(env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET, searchQuery, part);
+          if (stats.success) statsList.push(stats);
+        }
+
+        // Aggregate items into this media group's KV session
+        const currentItems = (await getSession(env, `mg_${mediaGroupId}`)) || [];
+        currentItems.push(...statsList);
+        await setSession(env, `mg_${mediaGroupId}`, currentItems);
+      }
+
+      // Small delay to allow all concurrent photos in the album to finish processing
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      // Ensure only ONE consolidated report is sent for the entire album
+      const alreadySent = await getSession(env, `mg_sent_${mediaGroupId}`);
+      if (!alreadySent) {
+        await setSession(env, `mg_sent_${mediaGroupId}`, true);
+        const finalItems = (await getSession(env, `mg_${mediaGroupId}`)) || [];
+        if (finalItems.length > 0) {
+          await sendTelegramMessage(
+            env.TELEGRAM_BOT_TOKEN,
+            chatId,
+            `🎯 *Album Detected (${finalItems.length} parts found)*\n_Generating consolidated Pallet Valuation Report..._`
+          );
+          const report = formatLotReportCard(finalItems);
+          await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, report);
+        }
+        await deleteSession(env, `mg_${mediaGroupId}`);
+        await deleteSession(env, `mg_sent_${mediaGroupId}`);
+      }
+      return;
+    }
+
+    // ========================================================
+    // 📷 SINGLE PHOTO / SEQUENTIAL / WIDE-ANGLE PROCESSING
+    // ========================================================
     await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, "🔍 _Reading label with Vision AI..._");
 
     const photo = message.photo[message.photo.length - 1];
@@ -492,14 +543,14 @@ function formatSingleResultCard(stats) {
     `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
     `${splitLine}\n\n` +
     `${compTitle}\n` +
-    `  • *Min:* $${stats.minUsd.toFixed(0)} | _AED ${Math.round(stats.minAed)}_\n` +
-    `  • *Avg:* $${stats.avgUsd.toFixed(0)} | _AED ${Math.round(stats.avgAed)}_\n` +
-    `  • *Max:* $${stats.maxUsd.toFixed(0)} | _AED ${Math.round(stats.maxAed)}_\n\n` +
+    `  • *Lowest:* $${stats.minUsd.toFixed(0)} | _AED ${Math.round(stats.minAed)}_\n` +
+    `  • *Average:* $${stats.avgUsd.toFixed(0)} | _AED ${Math.round(stats.avgAed)}_\n` +
+    `  • *Highest:* $${stats.maxUsd.toFixed(0)} | _AED ${Math.round(stats.maxAed)}_\n\n` +
     `<<<<<<<<<<<<<<<<<<>>>>>>>>>>>>>>>>>>>\n` +
     `RECOMMENDED MAX BUY TARGET (USED)\n` +
     `💳 *$${stats.targetBuyUsd.toFixed(1)} | AED ${Math.round(stats.targetBuyAed)}*\n` +
     `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-    `ℹ️ Suggested Listing Price: *$${stats.suggestedListUsd}*\n\n` +
+    `ℹ️ Suggested Listing Price: *$${stats.suggestedListUsd}*\n\n`
   );
 }
 
