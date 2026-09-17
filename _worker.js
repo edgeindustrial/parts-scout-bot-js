@@ -491,9 +491,9 @@ function formatSingleResultCard(stats) {
     `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
     `${splitLine}\n\n` +
     `${compTitle}\n` +
-    `  • *Lowest:* $${stats.minUsd.toFixed(0)} | _AED ${Math.round(stats.minAed)}_\n` +
-    `  • *Average:* $${stats.avgUsd.toFixed(0)} | _AED ${Math.round(stats.avgAed)}_\n` +
-    `  • *Highest:* $${stats.maxUsd.toFixed(0)} | _AED ${Math.round(stats.maxAed)}_\n\n` +
+    `  • *Min:* $${stats.minUsd.toFixed(0)} | _AED ${Math.round(stats.minAed)}_\n` +
+    `  • *Avg:* $${stats.avgUsd.toFixed(0)} | _AED ${Math.round(stats.avgAed)}_\n` +
+    `  • *Max:* $${stats.maxUsd.toFixed(0)} | _AED ${Math.round(stats.maxAed)}_\n\n` +
     `<<<<<<<<<<<<<<<<<<>>>>>>>>>>>>>>>>>>>\n` +
     `RECOMMENDED MAX BUY TARGET (USED)\n` +
     `💳 *$${stats.targetBuyUsd.toFixed(1)} | AED ${Math.round(stats.targetBuyAed)}*\n` +
