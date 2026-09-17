@@ -499,7 +499,7 @@ function formatSingleResultCard(stats) {
     `RECOMMENDED MAX BUY TARGET (USED)\n` +
     `💳 *$${stats.targetBuyUsd.toFixed(1)} | AED ${Math.round(stats.targetBuyAed)}*\n` +
     `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-    `ℹ️ Suggested Listing Price: *$${stats.suggestedListUsd}*\n\n`
+    `ℹ️ Suggested Listing Price: *$${stats.suggestedListUsd}*\n\n` +
   );
 }
 
