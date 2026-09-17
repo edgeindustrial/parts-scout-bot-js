@@ -536,8 +536,8 @@ function formatLotReportCard(items) {
     `📦 ━━━━━━━━━━━━━━━━━━━━━━━━━ 📦\n` +
     `    *PALLET / LOT VALUATION REPORT*\n` +
     `📦 ━━━━━━━━━━━━━━━━━━━━━━━━━ 📦\n\n` +
-    `🎯 *MAX LOT BUY TARGET (5% RULE)*\n` +
-    `>>>> *AED ${Math.round(lotMaxBuyAed)}*  _($${lotMaxBuyUsd.toFixed(0)} USD)_ <<<<\n` +
+    `MAX LOT BUY TARGET (5% RULE)\n` +
+    `💳 *$${lotMaxBuyUsd.toFixed(0)} | AED ${Math.round(lotMaxBuyAed)}*\n` +
     `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
     `📊 *Lot Overview (${items.length} Total Items Scanned):*\n` +
     ` • *Aggregate Retail Floor:* $${totalLowestCompsUsd.toFixed(0)} (AED ${Math.round(totalLowestCompsUsd * USD_TO_AED_RATE)})\n` +
