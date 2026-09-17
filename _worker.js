@@ -235,6 +235,7 @@ async function handleCallbackQuery(callback, env) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
+        redirect: "follow",
       });
 
       if (sheetRes.ok) {
@@ -498,7 +499,7 @@ function formatSingleResultCard(stats) {
     `RECOMMENDED MAX BUY TARGET (USED)\n` +
     `💳 *$${stats.targetBuyUsd.toFixed(1)} | AED ${Math.round(stats.targetBuyAed)}*\n` +
     `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-    `ℹ️ Suggested Listing Price: *$${stats.suggestedListUsd}*\n`
+    `ℹ️ Suggested Listing Price: *$${stats.suggestedListUsd}*\n\n`
   );
 }
 
