@@ -64,12 +64,11 @@ async function handleTelegramUpdate(update, env) {
   // 2. Command: /start
   if (text.startsWith("/start")) {
     const welcome =
-      `🏭 *eBay Scout Bot Master Blueprint Online*\n\n` +
+      `🏭 *eBay Scout Bot Online*\n\n` +
       `*Mode 1: Single Item (10% Used Rule)*\n` +
       `• Snap a part photo or type a part number.\n\n` +
       `*Mode 2: Lot / Pallet Mode (5% Rule)*\n` +
-      `• Send an *Album* (select 2–10 photos at once).\n` +
-      `• Or send /lot $\rightarrow$ snap parts $\rightarrow$ send /done.\n` +
+      `• Send /lot $\rightarrow$ snap parts one by one $\rightarrow$ send /done.\n` +
       `• Or snap *one wide-angle photo* of multiple boxes.\n\n` +
       `_Connected to Google Sheets Sourcing Catalog_`;
     await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, welcome);
@@ -100,7 +99,7 @@ async function handleTelegramUpdate(update, env) {
   if (text === "/done") {
     const session = await getSession(env, `lot_${chatId}`);
     if (!session || session.length === 0) {
-      await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, "⚠️ No items found in active lot. Send /lot to start.");
+      await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, "⚠️ No items found in active lot. Send /lot to start, then upload photos.");
       return;
     }
 
@@ -113,56 +112,6 @@ async function handleTelegramUpdate(update, env) {
 
   // 6. Handle Photo Uploads
   if (message.photo && message.photo.length > 0) {
-    const mediaGroupId = message.media_group_id;
-
-    // ========================================================
-    // 📸 ALBUM / MEDIA GROUP AUTO-DETECTION (SEND ALL AT ONCE)
-    // ========================================================
-    if (mediaGroupId) {
-      const photo = message.photo[message.photo.length - 1];
-      const imageBase64 = await downloadTelegramPhotoAsBase64(env.TELEGRAM_BOT_TOKEN, photo.file_id);
-
-      const ocrResult = await extractPartsWithVision(env.OPENAI_API_KEY, imageBase64);
-      if (ocrResult.success && ocrResult.parts.length > 0) {
-        const statsList = [];
-        for (const part of ocrResult.parts) {
-          const searchQuery = formatEbayQuery(part.brand, part.partNumber);
-          const stats = await queryEbayBrowse(env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET, searchQuery, part);
-          if (stats.success) statsList.push(stats);
-        }
-
-        // Aggregate items into this media group's KV session
-        const currentItems = (await getSession(env, `mg_${mediaGroupId}`)) || [];
-        currentItems.push(...statsList);
-        await setSession(env, `mg_${mediaGroupId}`, currentItems);
-      }
-
-      // Small delay to allow all concurrent photos in the album to finish processing
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-
-      // Ensure only ONE consolidated report is sent for the entire album
-      const alreadySent = await getSession(env, `mg_sent_${mediaGroupId}`);
-      if (!alreadySent) {
-        await setSession(env, `mg_sent_${mediaGroupId}`, true);
-        const finalItems = (await getSession(env, `mg_${mediaGroupId}`)) || [];
-        if (finalItems.length > 0) {
-          await sendTelegramMessage(
-            env.TELEGRAM_BOT_TOKEN,
-            chatId,
-            `🎯 *Album Detected (${finalItems.length} parts found)*\n_Generating consolidated Pallet Valuation Report..._`
-          );
-          const report = formatLotReportCard(finalItems);
-          await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, report);
-        }
-        await deleteSession(env, `mg_${mediaGroupId}`);
-        await deleteSession(env, `mg_sent_${mediaGroupId}`);
-      }
-      return;
-    }
-
-    // ========================================================
-    // 📷 SINGLE PHOTO / SEQUENTIAL / WIDE-ANGLE PROCESSING
-    // ========================================================
     await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, "🔍 _Reading label with Vision AI..._");
 
     const photo = message.photo[message.photo.length - 1];
@@ -177,7 +126,9 @@ async function handleTelegramUpdate(update, env) {
     const detectedParts = ocrResult.parts;
     const lotSession = await getSession(env, `lot_${chatId}`);
 
-    // A. Active /lot session
+    // ========================================================
+    // A. ACTIVE /lot SEQUENTIAL SESSION
+    // ========================================================
     if (lotSession !== null) {
       let updatedSession = [...lotSession];
       for (const part of detectedParts) {
@@ -198,35 +149,42 @@ async function handleTelegramUpdate(update, env) {
       return;
     }
 
-    // B. Wide-Angle Multi-Part Detection
+    // ========================================================
+    // B. WIDE-ANGLE MULTI-PART DETECTION (>1 Parts in 1 Photo)
+    // ========================================================
     if (detectedParts.length > 1) {
       await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, `🎯 *Multi-Part Photo Detected (${detectedParts.length} parts)*\n_Querying market prices in parallel..._`);
-      const lotItems = [];
-      for (const part of detectedParts) {
+      
+      const promises = detectedParts.map((part) => {
         const searchQuery = formatEbayQuery(part.brand, part.partNumber);
-        const stats = await queryEbayBrowse(env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET, searchQuery, part);
-        if (stats.success) lotItems.push(stats);
-      }
-      const report = formatLotReportCard(lotItems);
+        return queryEbayBrowse(env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET, searchQuery, part);
+      });
+
+      const results = await Promise.all(promises);
+      const validLotItems = results.filter((r) => r && r.success);
+
+      const report = formatLotReportCard(validLotItems);
       await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, report);
       return;
     }
 
-    // C. Default: Single Item Scan
+    // ========================================================
+    // C. DEFAULT: SINGLE ITEM SCAN (10% Rule)
+    // ========================================================
     const singlePart = detectedParts[0];
     const searchQuery = formatEbayQuery(singlePart.brand, singlePart.partNumber);
-    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, `Found: \`${singlePart.brand ? singlePart.brand + ' ' : ''}${singlePart.partNumber}\`\nSearching eBay for: \`${searchQuery}\`...`);
+    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, `🎯 Found: \`${singlePart.brand ? singlePart.brand + ' ' : ''}${singlePart.partNumber}\`\n🔍 Searching eBay for: \`${searchQuery}\`...`);
 
     const stats = await queryEbayBrowse(env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET, searchQuery, singlePart);
     
-    // Save to cache for Google Sheet 1-click export
+    // Cache for 1-click Google Sheet export
     await setSession(env, `last_scan_${chatId}`, stats);
 
     await sendTelegramCardWithButtons(env.TELEGRAM_BOT_TOKEN, chatId, formatSingleResultCard(stats), stats.searchQuery);
     return;
   }
 
-  // 7. Handle Text Query
+  // 7. Handle Direct Text Query
   if (text) {
     const partNumber = text;
     const searchQuery = `"${partNumber}"`;
@@ -264,10 +222,8 @@ async function handleCallbackQuery(callback, env) {
       return;
     }
 
-    // Build SEO Title (<=80 chars)
     const suggestedTitle = buildSeoTitle(lastScan.brand, lastScan.series, lastScan.partNumber);
 
-    // Payload matching Columns A through K
     const payload = {
       brand: lastScan.brand || "N/A",
       mpn: lastScan.partNumber,
@@ -291,7 +247,6 @@ async function handleCallbackQuery(callback, env) {
 
       if (sheetRes.ok) {
         await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, callback.id, "✅ Saved to Sharjah Sourcing Catalog!");
-        // Update button to confirmed state
         await updateTelegramKeyboard(env.TELEGRAM_BOT_TOKEN, chatId, messageId, lastScan.searchQuery, true);
       } else {
         await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, callback.id, "❌ Error writing to Google Sheet.", true);
@@ -472,7 +427,6 @@ async function queryEbayBrowse(clientId, clientSecret, searchQuery, meta) {
     avgUsd = usedPrices.reduce((a, b) => a + b, 0) / usedPrices.length;
     targetBuyUsd = minUsd * TARGET_SINGLE_BUY_PERCENTAGE;
   } else if (newPrices.length > 0) {
-    // 50% Used Fallback Adjustment
     isFallbackFromNew = true;
     minUsd = Math.min(...newPrices) * 0.50;
     maxUsd = Math.max(...newPrices) * 0.50;
@@ -481,7 +435,7 @@ async function queryEbayBrowse(clientId, clientSecret, searchQuery, meta) {
   }
 
   const targetBuyAed = targetBuyUsd * USD_TO_AED_RATE;
-  const suggestedListUsd = Math.max(1, Math.round(minUsd * 0.90)); // Undercut lowest comp by 10%
+  const suggestedListUsd = Math.max(1, Math.round(minUsd * 0.90));
   const suggestedListAed = suggestedListUsd * USD_TO_AED_RATE;
 
   return {
@@ -550,7 +504,8 @@ function formatSingleResultCard(stats) {
     `RECOMMENDED MAX BUY TARGET (USED)\n` +
     `💳 *$${stats.targetBuyUsd.toFixed(1)} | AED ${Math.round(stats.targetBuyAed)}*\n` +
     `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-    `ℹ️ Suggested Listing Price: *$${stats.suggestedListUsd}*\n\n`
+    `ℹ️ Suggested Listing Price: *$${stats.suggestedListUsd}*\n\n` +
+    ` `
   );
 }
 
