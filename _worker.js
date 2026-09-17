@@ -173,7 +173,7 @@ async function handleTelegramUpdate(update, env) {
     // ========================================================
     const singlePart = detectedParts[0];
     const searchQuery = formatEbayQuery(singlePart.brand, singlePart.partNumber);
-    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, `🎯 Found: \`${singlePart.brand ? singlePart.brand + ' ' : ''}${singlePart.partNumber}\`\n🔍 Searching eBay for: \`${searchQuery}\`...`);
+    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, `Found: \`${singlePart.brand ? singlePart.brand + ' ' : ''}${singlePart.partNumber}\`\n🔍 _Searching eBay for: \`${searchQuery}\`..._`);
 
     const stats = await queryEbayBrowse(env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET, searchQuery, singlePart);
     
@@ -188,7 +188,7 @@ async function handleTelegramUpdate(update, env) {
   if (text) {
     const partNumber = text;
     const searchQuery = `"${partNumber}"`;
-    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, `🔍 Searching eBay for: \`${searchQuery}\`...`);
+    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, `🔍 _Searching eBay for: \`${searchQuery}\`..._`);
 
     const stats = await queryEbayBrowse(env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET, searchQuery, {
       brand: "",
