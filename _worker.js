@@ -7,13 +7,13 @@ const USD_TO_AED_RATE = 3.6725;
 
 // Sourcing Buy Target Rules
 
-// 10% Rule (For High-Value/Verified Part Numbers): 5% - 10% | 2% - 5% for sold comps
-// Scrap/Weight Baseline (For Unknown/Untested Bulk): 1.50 USD - 3.00 USD per kilogram
-// Estimated True Sold Price = Lowest Active Price x 0.40 (60% Illusion Discount)
+// 10% Rule (For High-Value/Verified Part Numbers): 5% - 10% | 2% - 5% for sold comps.....this rule is changing
+// Scrap/Weight Baseline (For Unknown/Untested Bulk): 1.50 USD - 3.00 USD per kilogram........no scenario yet
+// Estimated True Sold Price = Lowest Active Price x 0.40 (60% Illusion Discount).......too conservative. Need to upgrade to the use P10
 // Maximum Sourcing Target = (Estimated True Sold Price - (Estimated Shipping + eBay Fees)
 
-const TARGET_SINGLE_BUY_PERCENTAGE = 0.10; // 10% Rule for individual used items
-const TARGET_LOT_BUY_PERCENTAGE = 0.05;    // 5% Rule for bulk lots/pallets
+const TARGET_SINGLE_BUY_PERCENTAGE = 0.25; // 25% Rule for individual used items
+const TARGET_LOT_BUY_PERCENTAGE = 0.10;    // 10% Rule for bulk lots/pallets
 
 const EBAY_GLOBAL_ID = "EBAY_US";
 
