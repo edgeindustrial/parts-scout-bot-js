@@ -26,7 +26,7 @@ TESTING & WARRANTY:
 Untested on live bench. Backed by our standard 30-day hassle-free return policy.
 
 SHIPPING & HANDLING:
-Handling time: 3 business days via tracked international priority shipping. Sourced and dispatched from UAE.`;
+Handling time: 3 business days via tracked international priority shipping.`;
 
 export default {
   async fetch(request, env) {
@@ -64,7 +64,7 @@ async function handleTelegramUpdate(update, env) {
   // 2. Command: /start
   if (text.startsWith("/start")) {
     const welcome =
-      `🏭 *eBay Scout Bot Online*\n\n` +
+      `🏭 *Parts Scout Bot Online*\n\n` +
       `*Mode 1: Single Item (10% Used Rule)*\n` +
       `• Snap a part photo or type a part number.\n\n` +
       `*Mode 2: Lot / Pallet Mode (5% Rule)*\n` +
@@ -246,7 +246,7 @@ async function handleCallbackQuery(callback, env) {
       });
 
       if (sheetRes.ok) {
-        await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, callback.id, "✅ Saved to Sharjah Sourcing Catalog!");
+        await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, callback.id, "✅ Saved to Sourcing Catalog!");
         await updateTelegramKeyboard(env.TELEGRAM_BOT_TOKEN, chatId, messageId, lastScan.searchQuery, true);
       } else {
         await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, callback.id, "❌ Error writing to Google Sheet.", true);
